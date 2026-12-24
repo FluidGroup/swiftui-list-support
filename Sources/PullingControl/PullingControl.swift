@@ -28,6 +28,8 @@ public struct PullingContext: Equatable {
 }
 
 /// A low-level control that detects pull gestures in a ScrollView.
+/// On iOS, only downward drags of the enclosing scroll view count. Releasing
+/// or cancelling the drag resets the distance, even while the scroll view bounces.
 /// This provides the foundation for pull-to-refresh and similar interactions.
 ///
 /// Example usage:
@@ -92,6 +94,12 @@ public struct PullingControl<Content: View>: View {
 
     content(context)
       .frame(height: max(0, effectiveHeight))
+      #if os(iOS)
+      .background {
+        PullObserver(distance: $pullDistance)
+      }
+      .onDisappear { pullDistance = 0 }
+      #else
       .onGeometryChange(
         for: CGFloat.self,
         of: { geometry in
@@ -101,6 +109,7 @@ public struct PullingControl<Content: View>: View {
         // Only track positive overscroll
         pullDistance = max(0, minY)
       }
+      #endif
       .onChange(of: context) { _, newContext in
         onChange?(newContext)
       }
