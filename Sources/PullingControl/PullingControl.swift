@@ -53,6 +53,7 @@ public struct PullingContext: Equatable {
 ///
 ///   // Your content
 /// }
+/// .trackPulling()
 /// ```
 public struct PullingControl<Content: View>: View {
 
@@ -61,7 +62,18 @@ public struct PullingControl<Content: View>: View {
   private let onChange: ((PullingContext) -> Void)?
   private let content: (PullingContext) -> Content
 
-  @State private var pullDistance: CGFloat = 0
+  @State private var observedDistance: CGFloat = 0
+  #if os(iOS)
+  @Environment(\.trackedPullDistance) private var trackedDistance
+  #endif
+
+  private var pullDistance: CGFloat {
+    #if os(iOS)
+    trackedDistance ?? observedDistance
+    #else
+    observedDistance
+    #endif
+  }
 
   public init(
     threshold: CGFloat = 80,
@@ -92,13 +104,23 @@ public struct PullingControl<Content: View>: View {
     let context = makeContext(pullDistance: pullDistance)
     let effectiveHeight = isExpanding ? threshold : pullDistance
 
-    content(context)
+    Group {
+      #if os(iOS)
+      ZStack {
+        // EmptyView can discard its background, so the observer must be a sibling.
+        if trackedDistance == nil {
+          PullObserver(distance: $observedDistance)
+            .frame(width: 0, height: 0)
+        }
+        content(context)
+      }
+      #else
+      content(context)
+      #endif
+    }
       .frame(height: max(0, effectiveHeight))
       #if os(iOS)
-      .background {
-        PullObserver(distance: $pullDistance)
-      }
-      .onDisappear { pullDistance = 0 }
+      .onDisappear { observedDistance = 0 }
       #else
       .onGeometryChange(
         for: CGFloat.self,
@@ -107,7 +129,7 @@ public struct PullingControl<Content: View>: View {
         }
       ) { minY in
         // Only track positive overscroll
-        pullDistance = max(0, minY)
+        observedDistance = max(0, minY)
       }
       #endif
       .onChange(of: context) { _, newContext in
@@ -158,6 +180,7 @@ public struct PullingControl<Content: View>: View {
           .padding()
         }
       }
+      .trackPulling()
     }
   }
 
@@ -199,6 +222,7 @@ public struct PullingControl<Content: View>: View {
           .padding()
         }
       }
+      .trackPulling()
     }
   }
 
@@ -261,6 +285,7 @@ public struct PullingControl<Content: View>: View {
           .padding()
         }
       }
+      .trackPulling()
     }
   }
 
