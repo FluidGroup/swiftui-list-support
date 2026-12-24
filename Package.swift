@@ -77,6 +77,10 @@ let package = Package(
       ]
     ),
     .testTarget(
+      name: "PullingControlTests",
+      dependencies: ["PullingControl"]
+    ),
+    .testTarget(
       name: "DynamicListTests",
       dependencies: ["DynamicList"]
     ),

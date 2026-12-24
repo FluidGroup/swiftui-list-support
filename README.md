@@ -508,6 +508,8 @@ StickyHeader(sizing: .fixed(250)) { context in
 
 A two-layered pull gesture detection system for ScrollView. Provides both low-level pull detection (`PullingControl`) and high-level pull-to-refresh functionality (`RefreshControl`).
 
+On iOS, place the control inside the vertical `ScrollView` you want to track. It observes the nearest `UIScrollView`’s existing pan gesture and reports overscroll during a downward drag. Releasing or cancelling the drag resets the distance to zero. On macOS, the control measures its position in the scroll view.
+
 #### Low-Level: PullingControl
 
 Detects pull gestures and provides pull distance, progress, and threshold state. Use this when you need custom pull-based interactions beyond refresh.
@@ -629,7 +631,7 @@ struct RefreshableList: View {
 | **SelectableForEach** | Pure SwiftUI with environment values | Add selection to any container view |
 | **ScrollTracking** | SwiftUI with introspection | Infinite scrolling, additional content loading |
 | **StickyHeader** | Pure SwiftUI with geometry tracking | Sticky headers with stretching effects |
-| **PullingControl** | Pure SwiftUI with geometry tracking | Pull-to-refresh and custom pull gestures |
+| **PullingControl** | UIKit pan gestures on iOS and geometry tracking on macOS | Pull-to-refresh and custom pull gestures |
 
 
 
